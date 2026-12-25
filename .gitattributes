@@ -1,0 +1,4 @@
+# Preserve byte-for-byte hashes for the legacy sources and firmware.
+archive/legacy_code/** -text
+archive/old_prototypes/** -text
+hardware/firmware/** -text

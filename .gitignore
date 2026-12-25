@@ -1,0 +1,18 @@
+.env
+.env.*
+!.env.example
+venv/
+.venv/
+.venv-local/
+__pycache__/
+*.py[cod]
+data/
+archive/phase1-rollback.zip
+
+# Original local reference material and recordings
+archive/hardware_photos/
+archive/presentations/
+archive/reference_images/
+archive/test_audio/
+archive/test_images/
+archive/unrelated/

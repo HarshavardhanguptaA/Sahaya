@@ -1,0 +1,7 @@
+Flask==3.1.3
+flask-cors==6.0.5
+ultralytics==8.4.244
+Pillow==13.0.0
+pytesseract==0.3.13
+pyserial==3.5
+requests==2.34.2

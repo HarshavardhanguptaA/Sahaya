@@ -1,0 +1,8 @@
+# Hardware integration
+
+- **ESP32-CAM** uses the existing HTTP capture resource. A separate browser action opens the existing MJPEG stream. The manager records successful capture transport and connection failures. The browser separately records processed captures and preview frames.
+- **Arduino and OLED** use the existing USB serial interface at 115200 baud by default. The adapter waits two seconds after opening the port, flattens text to one line, caps it at 500 characters, encodes UTF-8 and appends a newline. It closes failed connections for retry. A successful write confirms delivery to serial, while the display itself sends no acknowledgement.
+- **UNO Q** keeps its Bridge LED and sensor protocol. The original sketch is extracted byte-for-byte under `hardware/firmware/uno_q`, with its source ZIP preserved. The optional adapter accepts an Arduino Bridge implementation and does not fall back to fabricated device state. The main Flask app does not enable Board LED or sensor routes.
+- **Microphone, classroom display and haptics** have no new active adapter. Browser text-to-speech uses device audio. USB images can be uploaded as files.
+
+The teacher workspace's **Hardware Control Center** groups input, processing, output and connectivity. It shows preview configuration and recent browser-observed hardware events. Camera tests are explicit actions. The manager also offers an internal bounded event history via `diagnostics()`; it is not an HTTP API. Add a device by implementing the operations it supports and wiring the adapter at the factory. Test its failure behavior before connecting it to a handler. No firmware was flashed.

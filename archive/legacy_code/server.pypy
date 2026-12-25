@@ -1,0 +1,74 @@
+﻿from flask import Flask, request, jsonify, send_from_directory
+from ultralytics import YOLO
+from pathlib import Path
+from flask_cors import CORS
+import pytesseract
+from PIL import Image
+import io
+
+app = Flask(__name__)
+CORS(app)
+
+BASE_DIR = Path(__file__).resolve().parent
+pytesseract.pytesseract.tesseract_cmd = r"C:\Program Files\Tesseract-OCR\tesseract.exe"
+model = YOLO(str(BASE_DIR / "yolo26n.pt"))
+
+
+@app.route("/")
+def home():
+    return send_from_directory(BASE_DIR, "index.html")
+
+
+@app.route("/ocr", methods=["POST"])
+def ocr():
+    if "image" not in request.files:
+        return jsonify({"error": "Image file missing"}), 400
+
+    image_file = request.files["image"]
+
+    if not image_file.filename:
+        return jsonify({"error": "No image selected"}), 400
+
+    try:
+        image_data = Image.open(io.BytesIO(image_file.read())).convert("RGB")
+        text = pytesseract.image_to_string(image_data, lang="eng")
+        return jsonify({"text": text.strip()})
+    except Exception as error:
+        return jsonify({"error": str(error)}), 500
+
+
+@app.route("/detect", methods=["POST"])
+def detect():
+    if "image" not in request.files:
+        return jsonify({"error": "Image file missing"}), 400
+
+    image_file = request.files["image"]
+
+    if not image_file.filename:
+        return jsonify({"error": "No image selected"}), 400
+
+    temp_path = BASE_DIR / "uploaded_image.jpg"
+
+    try:
+        image_file.save(temp_path)
+        results = model(str(temp_path))
+        detections = []
+
+        for result in results:
+            for box in result.boxes:
+                class_id = int(box.cls[0])
+                detections.append({
+                    "object": result.names[class_id],
+                    "confidence": round(float(box.conf[0]) * 100, 2)
+                })
+
+        return jsonify({"detections": detections})
+    except Exception as error:
+        return jsonify({"error": str(error)}), 500
+    finally:
+        if temp_path.exists():
+            temp_path.unlink()
+
+
+if __name__ == "__main__":
+    app.run(host="127.0.0.1", port=5000, debug=False)
